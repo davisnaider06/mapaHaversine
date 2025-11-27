@@ -3,7 +3,11 @@ import React, { useState } from 'react';
 import MapComponent from './components/MapComponent';
 import { Point, DistanceData } from './types';
 import { getDbDistance } from './services/api.service';
-import { calculateTravelTime } from './utils/calculations';
+import { 
+  calculateTravelTime, 
+  calculateHaversineDistance, 
+  calculateEuclideanDistance 
+} from './utils/calculations';
 import './App.css';
 
 interface SpeedOption {
@@ -70,12 +74,24 @@ const App: React.FC = () => {
     setError(null);
     setResults(null);
     try {
+      // 1. Busca no Backend (PostGIS - Elipsoidal)
       const dbDistanceMeters = await getDbDistance(org, dest);
+
+      // 2. Cálculo Frontend (Haversine - Esférico)
+      const haversineDistanceMeters = calculateHaversineDistance(org.lat, org.lng, dest.lat, dest.lng);
+      
+      // 3. Cálculo Frontend (Euclidiana - Plana)
+      const euclideanDistanceMeters = calculateEuclideanDistance(org.lat, org.lng, dest.lat, dest.lng);
+
+
       const effectiveSpeed = getEffectiveSpeed();
+      // O tempo é sempre baseado na distância mais precisa (PostGIS)
       const dbTimeHours = calculateTravelTime(dbDistanceMeters, effectiveSpeed);
 
       setResults({
-        dbDistance: dbDistanceMeters / 1000, // Convert meters to km for display
+        dbDistance: dbDistanceMeters / 1000, // PostGIS em km
+        haversineDistance: haversineDistanceMeters / 1000, // Haversine em km
+        euclideanDistance: euclideanDistanceMeters / 1000, // Euclidiana em km
         dbTime: dbTimeHours,
       });
 
@@ -104,6 +120,7 @@ const App: React.FC = () => {
   };
 
   const recalculateTime = (newSpeedKmh: number) => {
+    // A base do recálculo é sempre a distância do PostGIS (dbDistance)
     if (results?.dbDistance && !isNaN(results.dbDistance)) {
       if (isNaN(newSpeedKmh) || newSpeedKmh <= 0) newSpeedKmh = 1; // Use default 1 km/h if speed is invalid
 
@@ -151,7 +168,7 @@ const App: React.FC = () => {
 
   return (
     <div className="App">
-      <h1>Calculadora de Distância Geodésica</h1>
+      <h1>Comparador de Métodos de Cálculo de Distância</h1>
       <p className="instructions">
         {!origin ? 'Clique no mapa para definir a ORIGEM.' : !destination ? 'Clique no mapa para definir o DESTINO.' : 'Clique em "Limpar" ou no mapa para recomeçar.'}
       </p>
@@ -163,31 +180,6 @@ const App: React.FC = () => {
       />
 
       <div className="controls-container">
-        <div className="speed-selector">
-          <label htmlFor="speed">Velocidade Média:</label>
-          <select id="speed" value={selectedSpeed} onChange={handleSpeedChange} disabled={!results}>
-            {speedOptions.map(option => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
-          {selectedSpeed === 'custom' && (
-            <>
-              <input
-                type="number"
-                value={customSpeed}
-                onChange={handleCustomSpeedChange}
-                min="1"
-                step="1" // Allow integer steps
-                style={{ width: '80px' }}
-                disabled={!results}
-              />
-              <span>km/h</span>
-            </>
-          )}
-        </div>
         <div className="action-buttons">
           <button onClick={clearSelection} disabled={!origin && !destination}>
             Limpar Seleção
@@ -201,12 +193,60 @@ const App: React.FC = () => {
 
       {results && !isLoading && !error && (
         <div className="results-container">
-          <h2>Resultados</h2>
+          
+          <h2>Resultados da Distância (Linha Reta)</h2>
           <div className="results-grid">
             <div className="result-card">
-              <h3>Cálculo Linha Reta (PostGIS)</h3>
+              <h3>PostGIS (Elipsoidal)</h3>
               <p><strong>Distância:</strong> {results.dbDistance?.toFixed(2) ?? 'N/A'} km</p>
-              <p><strong>Tempo Estimado ({getEffectiveSpeed()} km/h):</strong> {formatTime(results.dbTime)}</p>
+              <p className="description">Cálculo geodésico mais preciso, considera o achatamento da Terra. (Feito no Backend)</p>
+            </div>
+            
+            <div className="result-card">
+              <h3>Haversine (Esférico)</h3>
+              <p><strong>Distância:</strong> {results.haversineDistance?.toFixed(2) ?? 'N/A'} km</p>
+              <p className="description">Trata a Terra como uma esfera perfeita. (Feito no Frontend)</p>
+            </div>
+
+            <div className="result-card">
+              <h3>Euclidiana (Plana)</h3>
+              <p><strong>Distância:</strong> {results.euclideanDistance?.toFixed(2) ?? 'N/A'} km</p>
+              <p className="description">Trata o mapa como um plano X/Y. (Feito no Frontend)</p>
+            </div>
+          </div>
+
+          <h2>Tempo Estimado e Comparação</h2>
+          <div className="results-grid">
+            <div className="result-card">
+              <h3>Tempo Estimado (Baseado no PostGIS)</h3>
+              <div className="speed-selector">
+                <label htmlFor="speed">Velocidade Média:</label>
+                <select id="speed" value={selectedSpeed} onChange={handleSpeedChange} disabled={!results}>
+                  {speedOptions.map(option => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+
+                {selectedSpeed === 'custom' && (
+                  <>
+                    <input
+                      type="number"
+                      value={customSpeed}
+                      onChange={handleCustomSpeedChange}
+                      min="1"
+                      step="1"
+                      style={{ width: '80px' }}
+                      disabled={!results}
+                    />
+                    <span>km/h</span>
+                  </>
+                )}
+              </div>
+              <p className="time-result">
+                <strong>Tempo:</strong> {formatTime(results.dbTime)}
+              </p>
             </div>
 
             <div className="result-card">
@@ -219,6 +259,7 @@ const App: React.FC = () => {
               </div>
             </div>
           </div>
+
         </div>
       )}
     </div>

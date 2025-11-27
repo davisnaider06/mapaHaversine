@@ -4,8 +4,10 @@ export interface Point {
   lng: number;
 }
 
-// Interface reflects only the data currently calculated and used
+// Interface reflete todos os cálculos de distância
 export interface DistanceData {
-  dbDistance: number; // Distância em km (calculada a partir do backend que retorna metros)
-  dbTime: number;     // Tempo em horas (calculado no frontend)
+  dbDistance: number;         // Distância PostGIS (Elipsoidal) em km
+  haversineDistance: number;  // Distância Haversine (Esférica) em km
+  euclideanDistance: number;  // Distância Euclidiana (Plana) em km
+  dbTime: number;             // Tempo em horas (baseado na distância PostGIS)
 }

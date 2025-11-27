@@ -36,8 +36,8 @@ function MapClickHandler({ onMapClick }: { onMapClick: (point: Point) => void })
   return null;
 }
 
-// Coordenadas aproximadas do centro de Jacareí, SP
-const jacareiCenter: LatLngExpression = [-23.3054, -45.9659];
+// Coordenadas aproximadas do centro da Highway 10 (Arábia Saudita)
+const saudiHighwayCenter: LatLngExpression = [24.1, 49.5];
 
 const MapComponent: React.FC<MapProps> = ({ origin, destination, onMapClick }) => {
   const linePositions: LatLngExpression[] = [];
@@ -47,8 +47,8 @@ const MapComponent: React.FC<MapProps> = ({ origin, destination, onMapClick }) =
 
   return (
     <MapContainer
-      center={jacareiCenter}
-      zoom={13}
+      center={saudiHighwayCenter}
+      zoom={9} // Zoom ajustado para ver uma área maior
       // Increased map height
       style={{ height: '650px', width: '100%', borderRadius: '6px', border: '1px solid #ccc', margin: '20px 0' }}
     >

@@ -23,7 +23,7 @@ h1 {
 }
 
 .controls-container {
-  margin: 25px 0; /* Increased margin */
+  margin-top: 25px; /* Increased margin */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -34,7 +34,9 @@ h1 {
 .speed-selector {
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* Permite quebrar linha em telas menores */
   gap: 12px; /* Increased gap */
+  margin-bottom: 15px; /* Espaço antes do resultado do tempo */
 }
 
 .speed-selector label {
@@ -83,6 +85,7 @@ h2 {
   font-size: 2rem; /* ~36px */
   color: #2c3e50;
   margin-bottom: 20px;
+  text-align: left; /* Alinha os títulos H2 à esquerda */
 }
 
 .results-grid {
@@ -90,6 +93,7 @@ h2 {
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); /* Slightly larger min-width */
   gap: 25px; /* Increased gap */
   margin-top: 20px;
+  margin-bottom: 40px; /* Espaço entre as grades de resultado */
 }
 
 .result-card {
@@ -98,6 +102,8 @@ h2 {
   border-radius: 8px; /* Slightly larger radius */
   text-align: left;
   border: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column; /* Organiza o conteúdo do card verticalmente */
 }
 
 .result-card h3 {
@@ -117,10 +123,29 @@ h2 {
   color: #555;
 }
 
-.result-card strong {
+.result-card p strong {
   color: #2c3e50;
   font-weight: 600;
+  font-size: 1.2rem; /* Destaca o número da distância */
 }
+
+/* Estilo para a descrição da fórmula */
+.result-card p.description {
+  font-size: 0.95rem; /* Fonte menor para a descrição */
+  color: #7f8c8d; /* Cor mais suave */
+  margin-top: auto; /* Empurra a descrição para o final do card */
+  padding-top: 10px;
+  font-style: italic;
+}
+
+/* Estilo para o resultado do tempo */
+.result-card p.time-result {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-top: 15px;
+}
+
 
 .google-maps-button button {
   background-color: #3498db; /* Blue */
