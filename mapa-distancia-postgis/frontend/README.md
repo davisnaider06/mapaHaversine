@@ -1,6 +1,9 @@
+Este arquivo instrui sobre como rodar a interface React e conectá-la à API.
+
+```markdown
 # Frontend - Mapa de Cálculo de Distância
 
-Esta é a aplicação frontend desenvolvida com React e TypeScript, utilizando a biblioteca Leaflet para exibição do mapa.
+Esta é a aplicação frontend desenvolvida com React e TypeScript, utilizando a biblioteca Leaflet para exibição do mapa interativo.
 
 ## Funcionalidades
 
@@ -8,9 +11,24 @@ Esta é a aplicação frontend desenvolvida com React e TypeScript, utilizando a
 * Permite ao usuário clicar no mapa para definir um ponto de origem e um ponto de destino.
 * Permite ao usuário selecionar uma velocidade média pré-definida (caminhando, bicicleta, carro) ou inserir uma velocidade personalizada para o cálculo de tempo.
 * Envia as coordenadas para o backend para obter a distância calculada via PostGIS.
-* Exibe os resultados (distância PostGIS, tempo estimado linha reta).
+* Exibe um quadro comparativo com os resultados dos três modelos matemáticos: **PostGIS (Elipsoidal)**, **Haversine (Esférico)** e **Euclidiano (Plano)**, além do tempo estimado para o cálculo do PostGIS.
 * Oferece um botão para limpar a seleção.
-* Oferece um botão para abrir a rota no Google Maps em uma nova aba para comparação visual.
+* Oferece um botão para abrir a rota real no Google Maps em uma nova aba para comparação visual.
+
+## Configuração
+
+1. **Variáveis de Ambiente:**
+    * Crie um arquivo chamado `.env` na raiz desta pasta (`frontend/.env`).
+    * Especifique a URL onde a API do backend está rodando. Exemplo:
+      ```env
+      REACT_APP_API_URL=http://localhost:3001
+      ```
+    * **Nota:** Se você mudar a porta do backend, lembre-se de atualizar este arquivo. É necessário reiniciar o servidor frontend após alterar o arquivo `.env`.
+
+2. **Instalar Dependências:**
+    ```bash
+    npm install
+    ```
 
 ## Scripts Disponíveis
 
