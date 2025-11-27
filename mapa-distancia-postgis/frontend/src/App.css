@@ -147,12 +147,13 @@ h2 {
 }
 
 
-.google-maps-button button {
+.google-maps-button {
   background-color: #3498db; /* Blue */
   color: white;
   margin-top: 20px; /* Increased margin */
+  width: 100%; /* Opcional: para alinhar com o card se desejar */
 }
 
-.google-maps-button button:hover:not(:disabled) {
+.google-maps-button:hover:not(:disabled) {
   background-color: #2980b9; /* Darker blue */
 }

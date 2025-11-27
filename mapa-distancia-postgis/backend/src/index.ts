@@ -1,53 +1,55 @@
-// backend/src/index.ts
+// mapa-distancia-postgis/backend/src/index.ts
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import { z } from 'zod'; // Importando Zod
 import { DistanceCalculatorModel } from './model';
 
 const app = express();
-const port = process.env.PORT || 3001; // Use environment variable for port if available
+const port = process.env.PORT || 3001;
 
-app.use(cors()); // Enable CORS for all origins
-app.use(express.json()); // Middleware to parse JSON bodies
+app.use(cors());
+app.use(express.json());
 
-/**
- * Endpoint POST /api/calculate-distance
- * Calcula a distância geodésica entre dois pontos usando PostGIS.
- * Request Body: { origin: {lat: number, lng: number}, destination: {lat: number, lng: number} }
- * Response Body: { distance: number } (em metros) ou { error: string }
- */
-app.post('/api/calculate-distance', async (req: Request, res: Response) => {
+// Definição do Schema de Validação
+const CoordinateSchema = z.object({
+  lat: z.number({ required_error: "Latitude é obrigatória", invalid_type_error: "Latitude deve ser um número" }),
+  lng: z.number({ required_error: "Longitude é obrigatória", invalid_type_error: "Longitude deve ser um número" })
+});
+
+const CalculateDistanceSchema = z.object({
+  origin: CoordinateSchema,
+  destination: CoordinateSchema
+});
+
+app.post('/api/calculate-distance', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { origin, destination } = req.body;
+    // Validação automática com Zod
+    // Se falhar, o Zod lança um erro que cairemos no catch, ou podemos usar safeParse
+    const validationResult = CalculateDistanceSchema.safeParse(req.body);
 
-    // Input validation
-    if (
-      !origin || typeof origin.lat !== 'number' || typeof origin.lng !== 'number' ||
-      !destination || typeof destination.lat !== 'number' || typeof destination.lng !== 'number'
-    ) {
-      return res.status(400).json({ error: 'Formato inválido para origem e/ou destino. Envie { lat: number, lng: number } para ambos.' });
+    if (!validationResult.success) {
+      res.status(400).json({ 
+        error: 'Dados inválidos', 
+        details: validationResult.error.format() 
+      });
+      return;
     }
 
-    // Calculate distance using the model
+    const { origin, destination } = validationResult.data;
+
     const distanceInMeters = await DistanceCalculatorModel.calculateDistance(origin, destination);
 
-    // Send the successful response
     res.json({ distance: distanceInMeters });
 
   } catch (error) {
-    // Log the error for server-side debugging
-    console.error('Erro ao calcular distância:', error);
-
-    // Send a generic server error response
-    // Avoid sending detailed database errors to the client for security
-    res.status(500).json({ error: 'Erro interno no servidor ao calcular a distância.' });
+    console.error('Erro no servidor:', error);
+    res.status(500).json({ error: 'Erro interno ao calcular a distância.' });
   }
 });
 
-// Basic root route to check if the server is running
-app.get('/', (req: Request, res: Response) => {
+app.get('/', (_req: Request, res: Response) => {
   res.send('Backend da Calculadora de Distância está rodando.');
 });
-
 
 app.listen(port, () => {
   console.log(`Backend rodando em http://localhost:${port}`);

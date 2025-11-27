@@ -1,13 +1,9 @@
-// frontend/src/services/api.service.ts
+// mapa-distancia-postgis/frontend/src/services/api.service.ts
 import { Point } from '../types';
 
-// URL do nosso backend
-const API_BASE_URL = 'http://localhost:3001';
+// Usa a variável de ambiente ou fallback para localhost
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001';
 
-/**
- * Busca a distância calculada pelo banco de dados (PostGIS).
- * (Requisito 3.7.3)
- */
 export async function getDbDistance(origin: Point, destination: Point): Promise<number> {
   const response = await fetch(`${API_BASE_URL}/api/calculate-distance`, {
     method: 'POST',
@@ -18,9 +14,9 @@ export async function getDbDistance(origin: Point, destination: Point): Promise<
   });
 
   if (!response.ok) {
-    throw new Error('Falha ao buscar distância do DB');
+    throw new Error('Falha na comunicação com o servidor de cálculo.');
   }
 
   const data = await response.json();
-  return data.distance; // Distância em metros
+  return data.distance;
 }
